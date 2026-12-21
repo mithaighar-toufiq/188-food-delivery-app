@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>#188 Food Delivery App - Advanced</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="demo-strip">DEMO ONLY - Sample restaurants and sample menus. No real order is placed, no food is delivered, and nothing is charged.</div>
+<header class="topbar">
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="4" width="56" height="56" rx="14" fill="#fdf6ec"/><path d="M12 42h40a20 14 0 0 1-40 0z" fill="#c2410c"/><path d="M10 46h44" stroke="#7c2d12" stroke-width="4" stroke-linecap="round"/><circle cx="32" cy="24" r="4" fill="#166534"/><path d="M32 28v6" stroke="#7c2d12" stroke-width="3" stroke-linecap="round"/></svg>
+    <div>
+      <p class="kicker">Project #188 - Advanced</p>
+      <h1>Food Delivery App</h1>
+      <p class="sub">Browse sample restaurants, build a cart and place a demo order with simulated tracking.</p>
+    </div>
+  </div>
+  <div class="head-actions">
+    <button id="cartBtn" class="btn cart-btn">Cart <span id="cartCount" class="pill">0</span></button>
+  </div>
+  <nav class="tabs" aria-label="Main">
+    <button class="tab active" data-view="browse">Restaurants</button>
+    <button class="tab" data-view="orders">My orders <span id="orderCount" class="pill">0</span></button>
+    <button class="tab" data-view="manage">Manage</button>
+    <button class="tab" data-view="stats">Dashboard</button>
+  </nav>
+</header>
+
+<main>
+  <section id="view-browse" class="view active">
+    <form id="searchForm" class="search-card" novalidate>
+      <label>Search restaurant or dish
+        <input id="q" type="search" placeholder="Try biryani, dosa, pizza...">
+      </label>
+      <label>Cuisine
+        <select id="cuisineFilter"><option value="">All cuisines</option></select>
+      </label>
+      <label>Sort by
+        <select id="sortBy">
+          <option value="recommended">Recommended</option>
+          <option value="rating">Rating</option>
+          <option value="time">Delivery time</option>
+          <option value="costLow">Cost for two: low</option>
+          <option value="costHigh">Cost for two: high</option>
+          <option value="name">Name A to Z</option>
+        </select>
+      </label>
+      <label class="check inline-check"><input type="checkbox" id="vegOnly"> Pure veg restaurants only</label>
+      <label class="check inline-check"><input type="checkbox" id="favOnly"> Favourites only</label>
+    </form>
+    <p id="resultCount" class="result-count"></p>
+    <div id="restGrid" class="rest-grid"></div>
+    <div id="emptyState" class="empty" hidden>
+      <h2>No restaurants match</h2>
+      <p>Try another dish, cuisine or clear the filters.</p>
+    </div>
+  </section>
+
+  <section id="view-orders" class="view">
+    <div class="section-head">
+      <div><h2>My demo orders</h2><p>Stored only in this browser. Tracking below is simulated.</p></div>
+      <label class="inline-label">Show
+        <select id="orderFilter"><option value="all">All orders</option><option value="active">In progress (simulated)</option><option value="delivered">Delivered (simulated)</option><option value="cancelled">Cancelled</option></select>
+      </label>
+    </div>
+    <div id="orderList" class="order-list"></div>
+    <div id="noOrders" class="empty" hidden><h2>No demo orders yet</h2><p>Add dishes to the cart and place a demo order to see it here.</p></div>
+  </section>
+
+  <section id="view-manage" class="view">
+    <div class="manage-grid">
+      <form id="restForm" class="panel" novalidate>
+        <h2 id="restFormTitle">Add a sample restaurant</h2>
+        <p class="hint">Demo CRUD: added restaurants are saved in this browser only, with a starter sample menu you can extend.</p>
+        <input type="hidden" id="editRestId">
+        <label>Restaurant name <input id="rName" maxlength="50" placeholder="e.g. Malabar Coast Kitchen"></label>
+        <div class="two">
+          <label>Cuisine <input id="rCuisine" maxlength="30" placeholder="e.g. Kerala"></label>
+          <label>Area <input id="rArea" maxlength="40" placeholder="e.g. Indiranagar, Bengaluru"></label>
+        </div>
+        <div class="two">
+          <label>Rating (1 to 5) <input id="rRating" type="number" min="1" max="5" step="0.1" value="4.2"></label>
+          <label>Delivery time (minutes) <input id="rTime" type="number" min="10" max="90" step="1" value="35"></label>
+        </div>
+        <div class="two">
+          <label>Cost for two (Rs.) <input id="rCost" type="number" min="100" step="50" value="600"></label>
+          <label>Delivery fee (Rs.) <input id="rFee" type="number" min="0" step="5" value="40"></label>
+        </div>
+        <label class="check"><input type="checkbox" id="rVegOnly"> Pure veg restaurant</label>
+        <p id="restFormError" class="error" role="alert"></p>
+        <div class="row-actions">
+          <button class="btn primary" type="submit" id="restSaveBtn">Add restaurant</button>
+          <button class="btn ghost" type="button" id="restCancelEdit" hidden>Cancel edit</button>
+        </div>
+      </form>
+      <div>
+        <form id="dishForm" class="panel" novalidate>
+          <h2>Add a dish to a menu</h2>
+          <label>Restaurant <select id="dRest"></select></label>
+          <label>Dish name <input id="dName" maxlength="50" placeholder="e.g. Paneer Butter Masala"></label>
+          <div class="two">
+            <label>Price (Rs.) <input id="dPrice" type="number" min="10" step="5" value="249"></label>
+            <label>Category <input id="dCategory" maxlength="30" placeholder="e.g. Main Course"></label>
+          </div>
+          <label class="check"><input type="checkbox" id="dVeg" checked> Vegetarian dish</label>
+          <p id="dishFormError" class="error" role="alert"></p>
+          <button class="btn primary" type="submit">Add dish (demo)</button>
+        </form>
+        <div class="panel">
+          <h2>All restaurants</h2>
+          <p class="hint">Edit or delete. A restaurant with items in your cart or an active demo order cannot be deleted.</p>
+          <div id="manageList" class="manage-list"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="view-stats" class="view">
+    <h2 class="section-title">Dashboard</h2>
+    <div id="statGrid" class="stat-grid"></div>
+    <div class="panel">
+      <h3>Demo orders by restaurant</h3>
+      <div id="restBars"></div>
+    </div>
+    <div class="panel">
+      <h3>Demo coupons</h3>
+      <p class="hint">TOUSI50: Rs. 50 off above Rs. 299. FEAST20: 20% off up to Rs. 150 above Rs. 499. FREEDEL: free delivery above Rs. 199. One coupon per demo order.</p>
+    </div>
+    <div class="panel danger-zone">
+      <h3>Demo data</h3>
+      <p>Reset removes your cart, orders and added restaurants and restores the sample data.</p>
+      <button id="resetDemo" class="btn danger">Reset demo data</button>
+    </div>
+  </section>
+</main>
+
+<div id="menuModal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="menuTitle">
+  <div class="modal-card wide">
+    <button class="icon-btn close" data-close="menuModal" aria-label="Close">Close</button>
+    <div id="menuBody"></div>
+  </div>
+</div>
+
+<div id="cartDrawer" class="drawer" hidden role="dialog" aria-modal="true" aria-labelledby="cartTitle">
+  <div class="drawer-card">
+    <button class="icon-btn close" data-close="cartDrawer" aria-label="Close">Close</button>
+    <h2 id="cartTitle">Your cart (demo)</h2>
+    <div id="cartBody"></div>
+  </div>
+</div>
+
+<div id="checkoutModal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="checkoutTitle">
+  <div class="modal-card">
+    <button class="icon-btn close" data-close="checkoutModal" aria-label="Close">Close</button>
+    <h2 id="checkoutTitle">Demo checkout</h2>
+    <div id="checkoutSummary"></div>
+    <form id="checkoutForm" novalidate>
+      <label>Your name <input id="cName" maxlength="50" placeholder="e.g. Ananya Iyer"></label>
+      <label>Mobile (10 digits) <input id="cMobile" inputmode="numeric" maxlength="10" placeholder="98XXXXXXXX"></label>
+      <label>Delivery address <textarea id="cAddress" rows="2" maxlength="160" placeholder="Flat, street, landmark"></textarea></label>
+      <div class="two">
+        <label>City <input id="cCity" maxlength="30" placeholder="e.g. Bengaluru"></label>
+        <label>PIN code (6 digits) <input id="cPin" inputmode="numeric" maxlength="6" placeholder="560001"></label>
+      </div>
+      <label>Payment (demo)
+        <select id="cPayment">
+          <option value="cod">Cash on delivery (demo)</option>
+          <option value="upi">UPI (demo - no real payment)</option>
+          <option value="card">Card (demo - no real payment)</option>
+        </select>
+      </label>
+      <label class="check"><input type="checkbox" id="cAgree"> I understand this is a demo: no real order, delivery or payment will happen.</label>
+      <p id="checkoutError" class="error" role="alert"></p>
+      <button class="btn primary block" type="submit">Place demo order</button>
+    </form>
+  </div>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+
+<footer>
+  <p><strong>Built by MITHAIGHAR TOUFIQ</strong></p>
+  <p>Project #188 Food Delivery App - Advanced. Demo only: sample restaurants, simulated tracking, no real order or delivery, nothing charged. Data stays in your browser.</p>
+</footer>
+<script src="script.js"></script>
+</body>
+</html>
